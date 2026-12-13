@@ -1,0 +1,44 @@
+FROM quay.io/fedora/fedora-bootc:45
+
+# Add RPMFusion
+RUN dnf install -y \
+    https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm \
+    https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm
+
+# Install basic packages
+COPY packages.base.txt /tmp/packages.base.txt
+RUN sed -e 's/[[:space:]]*#.*$//' /tmp/packages.base.txt | xargs dnf install -y --setopt="install_weak_deps=False"
+
+# Swap out some packages with their RPMFusion *-freeworld counterparts
+RUN \
+dnf install -y @multimedia --setopt="install_weak_deps=False" --exclude=PackageKit-gstreamer-plugin && \
+dnf swap -y --setopt="install_weak_deps=False" --allowerasing ffmpeg-free ffmpeg && \
+dnf install -y --setopt="install_weak_deps=False" intel-media-driver mesa-va-drivers-freeworld && \
+dnf swap -y --setopt="install_weak_deps=False" mesa-vulkan-drivers mesa-vulkan-drivers-freeworld
+
+# Copy our premade files to the image
+COPY files/base/ /
+
+# Regenerate initramfs
+RUN set -xe; \
+    kver=$(ls /usr/lib/modules | head -n1); \
+    env DRACUT_NO_XATTR=1 dracut -vf "/usr/lib/modules/${kver}/initramfs.img" "${kver}"
+
+# Do some necessary housekeeping with services & set default target
+RUN systemd-sysusers && \
+    systemctl set-default graphical.target && \
+    ln -s /dev/null /etc/systemd/system/kmsconvt@tty1.service && \
+    systemctl preset greetd.service
+
+# Clean up after ourselves
+RUN dnf clean all && \
+    rm -fr /var/cache/* \
+    /var/log/* \
+    /var/lib/dnf \
+    /run/dnf \
+    /run/selinux-policy \
+    /tmp/*
+
+# Lint the produced container so we are sure that
+# we don't leak any weird extra state
+RUN bootc container lint

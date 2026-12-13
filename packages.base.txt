@@ -1,0 +1,29 @@
+# Basic packages
+emacs
+zsh
+lm_sensors
+just
+
+# Networking
+firewalld
+NetworkManager-wifi
+
+## Networking firmware
+### Intel
+iwlwifi-dvm-firmware
+iwlwifi-mld-firmware
+iwlwifi-mvm-firmware
+iwlbluetooth-firmware # Legacy bluetooth
+iwlegacy-firmware # Legacy WiFi adapters
+
+# Disk decryption with TPM2
+tpm2-tss
+clevis-dracut
+
+# Graphical
+plymouth
+plymouth-system-theme
+niri
+noctalia
+alacritty
+tuigreet
