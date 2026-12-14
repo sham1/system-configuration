@@ -26,7 +26,7 @@ jobs:
         run: "just build-base-image ${{ github.sha }}"
       - name: Push image
         run: |
-          podman push docker://ghcr.io/${{ github.repository }}:${{ github.sha }}
+          podman push ghcr.io/${{ github.repository }}:${{ github.sha }}
           podman push ghcr.io/${{ github.repository }}:${{ github.sha }} docker://ghcr.io/${{ github.repository }}:latest
 
   build-variant-image:
@@ -57,5 +57,5 @@ jobs:
           just build-variant-image ${{ matrix.variant }} ${{ github.sha }}
       - name: Push image
         run: |
-          podman push docker://ghcr.io/${{ github.repository }}-${{ matrix.variant }}:${{ github.sha }}
+          podman push ghcr.io/${{ github.repository }}-${{ matrix.variant }}:${{ github.sha }}
           podman push ghcr.io/${{ github.repository }}-${{ matrix.variant }}:${{ github.sha }} ghcr.io/${{ github.repository }}-${{ matrix.variant }}:latest
