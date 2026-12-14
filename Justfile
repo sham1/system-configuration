@@ -9,7 +9,7 @@ build-base-image slug="latest":
     --file Containerfile.base \
     .
 
-build-variant-image variant slug="latest": build-base-image
+build-variant-image variant slug="latest":
     #!/usr/bin/env bash
     set -euxo pipefail
     podman build \
