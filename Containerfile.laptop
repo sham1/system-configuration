@@ -1,0 +1,22 @@
+FROM ghcr.io/sham1/system-configuration:latest
+
+# Install basic packages
+COPY packages.laptop.txt /tmp/packages.laptop.txt
+RUN sed -e 's/[[:space:]]*#.*$//' /tmp/packages.laptop.txt | xargs dnf install -y --setopt="install_weak_deps=False"
+
+# Copy our premade files to the image
+COPY files/laptop/ /
+
+# Clean up after ourselves
+RUN dnf clean all && \
+    rm -fr /var/cache/* \
+    /var/log/* \
+    /var/lib/dnf \
+    /run/dnf \
+    /run/selinux-policy \
+    /tmp/*
+
+# Lint the produced container so we are sure that
+# we don't leak any weird extra state
+RUN bootc container lint
+
