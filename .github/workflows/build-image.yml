@@ -1,0 +1,57 @@
+name: Build Image
+on:
+  push:
+    paths:
+      - "Containerfile.*"
+      - "packages.*.txt"
+
+jobs:
+  build-base-image:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@7
+      - name: Log into GitHub Container Registry
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" |
+          podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Enable just
+        uses: extractions/setup-just@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          just-version: 1.59.0
+      - name: Build base image
+        run: "just build-base-image"
+      - name: Push image
+        run: |
+          podman push ghcr.io/${{ github.repository }}:latest
+
+  build-variant-image:
+    strategy:
+      fail-fast: false
+      matrix:
+        variant:
+          - "laptop"
+
+    needs:
+      - build-base-image
+    runs-on: ubuntu-latest
+    continue-on-error: false
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@7
+      - name: Log into GitHub Container Registry
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" |
+          podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Enable just
+        uses: extractions/setup-just@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          just-version: 1.59.0
+      - name: Build variant ${{ matrix.variant }}
+        run: |
+          just build-variant-image ${{ matrix.variant }}
+      - name: Push image
+        run: |
+          podman push ghcr.io/${{ github.repository }}-${{ matrix.variant }}:latest
