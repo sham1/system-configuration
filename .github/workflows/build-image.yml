@@ -5,6 +5,7 @@ on:
       - "Containerfile.*"
       - "packages.*.txt"
       - ".github/workflows/build-image.yml"
+      - "Justfile"
 
 jobs:
   build-base-image:
@@ -22,10 +23,11 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           just-version: 1.59.0
       - name: Build base image
-        run: "just build-base-image"
+        run: "just build-base-image ${{ github.sha }}"
       - name: Push image
         run: |
-          podman push ghcr.io/${{ github.repository }}:latest
+          podman push docker://ghcr.io/${{ github.repository }}:${{ github.sha }}
+          podman push ghcr.io/${{ github.repository }}:${{ github.sha }} docker://ghcr.io/${{ github.repository }}:latest
 
   build-variant-image:
     strategy:
@@ -52,7 +54,8 @@ jobs:
           just-version: 1.59.0
       - name: Build variant ${{ matrix.variant }}
         run: |
-          just build-variant-image ${{ matrix.variant }}
+          just build-variant-image ${{ matrix.variant }} ${{ github.sha }}
       - name: Push image
         run: |
-          podman push ghcr.io/${{ github.repository }}-${{ matrix.variant }}:latest
+          podman push docker://ghcr.io/${{ github.repository }}-${{ matrix.variant }}:${{ github.sha }}
+          podman push ghcr.io/${{ github.repository }}-${{ matrix.variant }}:${{ github.sha }} ghcr.io/${{ github.repository }}-${{ matrix.variant }}:latest

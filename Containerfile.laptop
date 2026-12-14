@@ -1,4 +1,5 @@
-FROM ghcr.io/sham1/system-configuration:latest
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
 
 # Install basic packages
 COPY packages.laptop.txt /tmp/packages.laptop.txt
