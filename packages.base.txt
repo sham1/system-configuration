@@ -3,6 +3,7 @@ emacs
 zsh
 lm_sensors
 just
+ripgrep
 
 # Networking
 firewalld
