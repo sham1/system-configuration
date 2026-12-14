@@ -4,6 +4,7 @@ on:
     paths:
       - "Containerfile.*"
       - "packages.*.txt"
+      - ".github/workflows/build-image.yml"
 
 jobs:
   build-base-image:
